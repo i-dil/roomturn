@@ -1,4 +1,4 @@
-import { addDemoChore, cadences, categories, completeDemoChore, dateKey, exampleBoard, nextMember } from './board.mjs';
+import { addDemoChore, cadences, categories, completeDemoChore, dateKey, exampleBoard, nextMember, roommateScores } from './board.mjs?v=3';
 
 const $ = (selector) => document.querySelector(selector);
 const savedId = 'roomturn.household';
@@ -173,6 +173,29 @@ function render() {
     return item;
   });
   $('#history').replaceChildren(...(history.length ? history : [element('li', 'No chores completed yet.')]));
+  renderLeaderboard();
+}
+
+function renderLeaderboard() {
+  const scores = roommateScores(board);
+  const leaders = scores.filter((score) => score.rank === 1 && score.points > 0);
+  const status = $('#leaderboard-status');
+  if (!leaders.length) {
+    status.textContent = 'Complete a chore to earn the first point.';
+  } else if (leaders.length > 1) {
+    status.textContent = leaders.length + ' roommates tied for first';
+  } else {
+    status.textContent = leaders[0].name + ' is in the lead';
+  }
+  $('#scores').replaceChildren(...scores.map((score) => {
+    const row = element('li', '', score.rank === 1 && score.points ? 'score-leader' : '');
+    row.append(
+      element('span', score.points ? '#' + score.rank : '–', 'score-rank'),
+      element('span', score.name, 'score-name'),
+      element('span', score.points + (score.points === 1 ? ' pt' : ' pts'), 'score-points'),
+    );
+    return row;
+  }));
 }
 
 function renderChore(chore, today) {

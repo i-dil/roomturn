@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./styles.css?v=3">
   <script defer src="./config.js"></script>
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
   <header class="top">
@@ -57,6 +57,12 @@
           <div class="panel-top"><h2 id="roommate-title">Roommates</h2><span id="member-count" class="count"></span></div>
           <p>Select a roommate to see their chores. Recurring chores pass around in this order.</p>
           <ol class="members" id="members"></ol>
+        </section>
+        <section class="panel leaderboard" aria-labelledby="leaderboard-title">
+          <div class="panel-top"><h2 id="leaderboard-title">Top roommate</h2><span class="trophy" aria-hidden="true">🏆</span></div>
+          <p>One point per chore in the last 30 completions.</p>
+          <p id="leaderboard-status" class="leaderboard-status"></p>
+          <ol id="scores" class="scores"></ol>
         </section>
         <section class="panel activity" aria-labelledby="activity-title">
           <div class="panel-top"><h2 id="activity-title">Recent activity</h2></div>

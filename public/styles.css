@@ -72,6 +72,15 @@ nav { display: flex; align-items: center; gap: 10px; }
 .panel h2 { font-size: 1.22rem; letter-spacing: -.04em; }
 .count { display: grid; place-items: center; background: #e9eedf; min-width: 28px; min-height: 28px; border-radius: 20px; font-size: .875rem; font-weight: 700; }
 .members, .activity ul { list-style: none; padding: 0; margin: 12px 0 0; }
+.trophy { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #faeed2; }
+.leaderboard .leaderboard-status { color: var(--green); font-weight: 700; margin-top: 12px; overflow-wrap: anywhere; }
+.scores { list-style: none; padding: 0; margin: 7px 0 0; }
+.scores li { display: grid; grid-template-columns: 29px minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 8px; font-size: .875rem; min-height: 35px; }
+.scores li.score-leader { background: #faeed2; }
+.score-rank, .score-points { font-variant-numeric: tabular-nums; }
+.score-rank { color: var(--muted); }
+.score-name { font-weight: 700; overflow-wrap: anywhere; }
+.score-points { white-space: nowrap; }
 .members li + li { margin-top: 3px; }
 .member-button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--green); text-align: left; font-size: .95rem; font-weight: 700; }
 .member-button:hover, .member-button[aria-pressed="true"] { background: #ebeedf; border-color: #a8b89f; }

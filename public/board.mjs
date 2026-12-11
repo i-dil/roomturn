@@ -30,6 +30,20 @@ export function nextMember(board, assignee) {
   return board.members[(index + 1) % board.members.length];
 }
 
+export function roommateScores(board) {
+  const points = new Map();
+  for (const completion of board.history.slice(0, 30)) {
+    points.set(completion.member_id, (points.get(completion.member_id) ?? 0) + 1);
+  }
+  const scores = board.members.map((member) => ({ ...member, points: points.get(member.id) ?? 0 }));
+  scores.sort((a, b) => b.points - a.points);
+  let rank = 1;
+  return scores.map((score, index) => {
+    if (index > 0 && score.points < scores[index - 1].points) rank = index + 1;
+    return { ...score, rank };
+  });
+}
+
 export function addDemoChore(board, fields) {
   board.chores.push({ id: crypto.randomUUID(), version: 0, completed_at: null, ...fields });
 }
