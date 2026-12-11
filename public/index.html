@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A shared chore board for roommates. See whose turn it is, mark chores done, and hand off the next round.">
+  <meta name="theme-color" content="#fbf9f3">
+  <title>RoomTurn — Shared chores, fair turns</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><img src="./icon.svg" alt=""><span>RoomTurn<span class="brand-dot">.</span></span></div>
+      <nav aria-label="Household actions">
+        <button type="button" class="button plain" id="demo-button">Try demo</button>
+        <button type="button" class="button dark" id="household-button">Create household</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow" id="board-name">EXAMPLE HOUSEHOLD</p>
+        <h1 id="hero-title">Shared chores.<br>Fair turns<span>.</span></h1>
+        <p>See what needs doing, whose turn it is, and who’s up next.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+        <span class="art-spark">✦</span><span class="art-spark small">✦</span>
+        <span class="art-sticker done-sticker">✓</span><span class="art-sticker rotate-sticker">↻</span>
+      </div>
+    </section>
+    <div class="workspace">
+      <section aria-labelledby="chores-title">
+        <div class="section-top">
+          <div><h2 id="chores-title">Chore board</h2><p id="summary"></p></div>
+          <button type="button" class="button dark" id="add-button">＋ Add chore</button>
+        </div>
+        <div class="filters" role="group" aria-label="Filter chores">
+          <button type="button" data-filter="all" aria-pressed="true">All chores</button>
+          <button type="button" data-filter="mine" aria-pressed="false">My turns</button>
+          <button type="button" data-filter="done" aria-pressed="false">Done</button>
+        </div>
+        <div class="chores" id="chores"></div>
+      </section>
+      <aside aria-label="Household details">
+        <section class="panel" aria-labelledby="roommate-title">
+          <div class="panel-top"><h2 id="roommate-title">Roommates</h2><span id="member-count" class="count"></span></div>
+          <p>Recurring chores pass around in this order.</p>
+          <ol class="members" id="members"></ol>
+        </section>
+        <section class="panel activity" aria-labelledby="activity-title">
+          <div class="panel-top"><h2 id="activity-title">Recent activity</h2></div>
+          <ul id="history"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="form">
+      <button type="button" class="close" aria-label="Close dialog">×</button>
+      <h2 id="dialog-title"></h2>
+      <div id="fields"></div>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <button type="submit" class="button dark" id="submit"></button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <template id="chore-template">
+    <article class="chore">
+      <span class="category-icon" aria-hidden="true"></span>
+      <div class="chore-info"><p class="chore-meta"></p><h3></h3><p class="handoff"></p></div>
+      <button type="button" class="complete"></button>
+    </article>
+  </template>
+</body>
+</html>
