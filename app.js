@@ -122,7 +122,8 @@ function render() {
   const roommateFilter = $('[data-filter="roommate"]');
   roommateFilter.hidden = !roommate;
   roommateFilter.textContent = roommate ? roommate.name + '’s turns' : '';
-  $('#board-name').textContent = household ? board.name : 'Demo · The Cozy Chaos House';
+  $('#board-name').hidden = !household;
+  $('#board-name').textContent = household ? board.name : '';
   const householdAction = pendingInvite() ? 'Join household' : 'Create household';
   $('#household-button').textContent = household ? 'Invite roommates' : householdAction;
   $('#demo-button').textContent = household ? 'Try demo' : (localStorage.getItem(savedId) ? 'Back to household' : 'Reset demo');
