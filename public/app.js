@@ -15,6 +15,7 @@ const timeLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'num
 let board = readDemo();
 let household = null;
 let filter = 'all';
+let selectedMemberId;
 let supabase;
 let active = false;
 let refreshToken = 0;
@@ -113,29 +114,54 @@ function render() {
   const yours = tasks.filter((chore) => chore.assignee_id === board.me);
   const due = tasks.filter((chore) => chore.due_on <= today).length;
   const who = board.members.find((member) => member.id === board.me)?.name;
+  const roommate = filter === 'roommate' ? board.members.find((member) => member.id === selectedMemberId) : null;
+  if (filter === 'roommate' && !roommate) filter = 'all';
+  const roommateFilter = $('[data-filter="roommate"]');
+  roommateFilter.hidden = !roommate;
+  roommateFilter.textContent = roommate ? roommate.name + '’s turns' : '';
   $('#board-name').textContent = household ? board.name : 'Example household · demo';
   const householdAction = pendingInvite() ? 'Join household' : 'Create household';
   $('#household-button').textContent = household ? 'Invite roommates' : householdAction;
   $('#demo-button').textContent = household ? 'Try demo' : (localStorage.getItem(savedId) ? 'Back to household' : 'Reset demo');
-  $('#summary').textContent = [due + ' due now', yours.length + ' assigned to ' + (household ? 'you' : who)].join(' · ');
+  const visible = roommate ? tasks.filter((chore) => chore.assignee_id === roommate.id) : tasks;
+  const summary = roommate
+    ? [visible.filter((chore) => chore.due_on <= today).length + ' due now', visible.length + ' assigned to ' + roommate.name]
+    : [due + ' due now', yours.length + ' assigned to ' + (household ? 'you' : who)];
+  $('#summary').textContent = summary.join(' · ');
   $('#member-count').textContent = board.members.length;
   document.querySelectorAll('[data-filter]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
   });
-  $('#members').replaceChildren(...board.members.map((member) => {
+  const members = $('#members');
+  const focusedMember = members.contains(document.activeElement) ? document.activeElement.dataset.member : null;
+  members.replaceChildren(...board.members.map((member) => {
     const item = element('li');
-    item.append(element('span', member.name.slice(0, 2).toUpperCase(), 'avatar'), element('span', member.name));
-    if (member.id === board.me && household) item.append(element('span', 'You', 'you'));
+    const button = element('button', '', 'member-button');
+    button.type = 'button';
+    button.dataset.member = member.id;
+    const selected = filter === 'mine' && member.id === board.me || roommate?.id === member.id;
+    button.setAttribute('aria-pressed', String(selected));
+    const avatar = element('span', member.name.slice(0, 2).toUpperCase(), 'avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    const name = element('span', member.name, 'member-name');
+    if (member.id === board.me && household) name.append(' ', element('span', '(you)', 'you'));
+    const assigned = tasks.filter((chore) => chore.assignee_id === member.id).length;
+    button.append(avatar, name, element('span', assigned + (assigned === 1 ? ' chore' : ' chores'), 'member-load'));
+    item.append(button);
     return item;
   }));
+  if (focusedMember) {
+    [...members.querySelectorAll('button')].find((button) => button.dataset.member === focusedMember)?.focus({ preventScroll: true });
+  }
 
   const list = $('#chores');
-  const sorted = (filter === 'mine' ? yours : tasks).slice().sort((a, b) => a.due_on.localeCompare(b.due_on));
+  const sorted = (filter === 'mine' ? yours : visible).slice().sort((a, b) => a.due_on.localeCompare(b.due_on));
   const cards = filter === 'done' ? board.history.map(renderFinished) : sorted.map((chore) => renderChore(chore, today));
   list.replaceChildren(...(cards.length ? cards : [element('p', {
     all: 'Your board is empty. Add a chore to get started.',
     mine: 'Nothing is assigned to you right now.',
     done: 'Completed chores will show up here.',
+    roommate: roommate?.name + ' has no chores assigned right now.',
   }[filter], 'empty')]));
 
   const history = board.history.slice(0, 4).map((entry) => {
@@ -342,6 +368,15 @@ $('.filters').addEventListener('click', (event) => {
   if (!selected) return;
   filter = selected.dataset.filter;
   render();
+});
+$('#members').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-member]');
+  if (!button) return;
+  selectedMemberId = button.dataset.member;
+  filter = button.getAttribute('aria-pressed') === 'true' ? 'all' : selectedMemberId === board.me ? 'mine' : 'roommate';
+  render();
+  const heading = $('#chores-title');
+  if (heading.getBoundingClientRect().top < 0) heading.focus();
 });
 $('#add-button').addEventListener('click', openAdd);
 $('#household-button').addEventListener('click', () => {
