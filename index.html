@@ -4,21 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A shared chore board for roommates. See whose turn it is, mark chores done, and hand off the next round.">
-  <meta name="theme-color" content="#fbf9f3">
+  <meta name="theme-color" content="#f8f5ff">
   <title>RoomTurn — Shared chores, fair turns</title>
-  <link rel="icon" href="./icon.svg">
+  <link rel="icon" href="./icon.svg?v=4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
   <script defer src="./config.js"></script>
-  <script type="module" src="./app.js?v=3"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </head>
 <body>
   <header class="top">
     <div class="top-inner">
-      <div class="brand"><img src="./icon.svg" alt=""><span>RoomTurn<span class="brand-dot">.</span></span></div>
+      <a class="brand" href="./"><img src="./icon.svg?v=4" alt=""><span>RoomTurn<span class="brand-dot">.</span></span></a>
       <nav aria-label="Household actions">
+        <a class="button plain about-link" href="./about.html">About</a>
         <button type="button" class="button plain" id="demo-button">Try demo</button>
         <button type="button" class="button dark" id="household-button">Create household</button>
       </nav>
@@ -28,9 +29,9 @@
   <main class="page">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow" id="board-name">EXAMPLE HOUSEHOLD</p>
+        <p class="eyebrow" id="board-name">DEMO · THE COZY CHAOS HOUSE</p>
         <h1 id="hero-title">Shared chores.<br>Fair turns<span>.</span></h1>
-        <p>See what needs doing, whose turn it is, and who’s up next.</p>
+        <p>A chore board for roommates. Mark a chore done and pass the next turn.</p>
       </div>
       <div class="hero-art" aria-hidden="true">
         <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
@@ -47,6 +48,7 @@
         <div class="filters" role="group" aria-label="Filter chores">
           <button type="button" data-filter="all" aria-pressed="true">All chores</button>
           <button type="button" data-filter="mine" aria-pressed="false">My turns</button>
+          <button type="button" data-filter="overdue" aria-pressed="false">Overdue</button>
           <button type="button" data-filter="done" aria-pressed="false">Done</button>
           <button type="button" data-filter="roommate" aria-pressed="false" hidden></button>
         </div>
@@ -58,11 +60,10 @@
           <p>Select a roommate to see their chores. Recurring chores pass around in this order.</p>
           <ol class="members" id="members"></ol>
         </section>
-        <section class="panel leaderboard" aria-labelledby="leaderboard-title">
-          <div class="panel-top"><h2 id="leaderboard-title">Top roommate</h2><span class="trophy" aria-hidden="true">🏆</span></div>
+        <section class="panel" aria-labelledby="points-title">
+          <h2 id="points-title">Household points</h2>
           <p>One point per chore in the last 30 completions.</p>
-          <p id="leaderboard-status" class="leaderboard-status"></p>
-          <ol id="scores" class="scores"></ol>
+          <ul id="scores" class="scores"></ul>
         </section>
         <section class="panel activity" aria-labelledby="activity-title">
           <div class="panel-top"><h2 id="activity-title">Recent activity</h2></div>
