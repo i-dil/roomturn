@@ -1,8 +1,9 @@
-import { addDemoChore, cadences, categories, completeDemoChore, dateKey, exampleBoard, nextMember, roommateScores } from './board.mjs?v=3';
+import { addDemoChore, cadences, categories, completeDemoChore, dateKey, exampleBoard, nextMember, roommateScores } from './board.mjs?v=4';
 
 const $ = (selector) => document.querySelector(selector);
 const savedId = 'roomturn.household';
 const demoKey = 'roomturn.demo.v1';
+const viewKey = 'roomturn.view';
 const config = window.ROOMTURN_CONFIG;
 const dialog = $('#dialog');
 const form = $('#form');
@@ -95,6 +96,7 @@ async function openHousehold(id) {
   board = next;
   filter = 'all';
   localStorage.setItem(savedId, id);
+  localStorage.removeItem(viewKey);
   render();
 }
 
@@ -112,6 +114,7 @@ function render() {
   const today = dateKey();
   const tasks = board.chores.filter((chore) => !chore.completed_at);
   const yours = tasks.filter((chore) => chore.assignee_id === board.me);
+  const overdue = tasks.filter((chore) => chore.due_on < today);
   const due = tasks.filter((chore) => chore.due_on <= today).length;
   const who = board.members.find((member) => member.id === board.me)?.name;
   const roommate = filter === 'roommate' ? board.members.find((member) => member.id === selectedMemberId) : null;
@@ -119,7 +122,7 @@ function render() {
   const roommateFilter = $('[data-filter="roommate"]');
   roommateFilter.hidden = !roommate;
   roommateFilter.textContent = roommate ? roommate.name + '’s turns' : '';
-  $('#board-name').textContent = household ? board.name : 'Example household · demo';
+  $('#board-name').textContent = household ? board.name : 'Demo · The Cozy Chaos House';
   const householdAction = pendingInvite() ? 'Join household' : 'Create household';
   $('#household-button').textContent = household ? 'Invite roommates' : householdAction;
   $('#demo-button').textContent = household ? 'Try demo' : (localStorage.getItem(savedId) ? 'Back to household' : 'Reset demo');
@@ -129,6 +132,7 @@ function render() {
     : [due + ' due now', yours.length + ' assigned to ' + (household ? 'you' : who)];
   $('#summary').textContent = summary.join(' · ');
   $('#member-count').textContent = board.members.length;
+  $('[data-filter="overdue"]').textContent = overdue.length ? 'Overdue (' + overdue.length + ')' : 'Overdue';
   document.querySelectorAll('[data-filter]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
   });
@@ -155,11 +159,13 @@ function render() {
   }
 
   const list = $('#chores');
-  const sorted = (filter === 'mine' ? yours : visible).slice().sort((a, b) => a.due_on.localeCompare(b.due_on));
+  const selectedTasks = filter === 'mine' ? yours : filter === 'overdue' ? overdue : visible;
+  const sorted = selectedTasks.slice().sort((a, b) => a.due_on.localeCompare(b.due_on));
   const cards = filter === 'done' ? board.history.map(renderFinished) : sorted.map((chore) => renderChore(chore, today));
   list.replaceChildren(...(cards.length ? cards : [element('p', {
     all: 'Your board is empty. Add a chore to get started.',
     mine: 'Nothing is assigned to you right now.',
+    overdue: 'No chores are overdue.',
     done: 'Completed chores will show up here.',
     roommate: roommate?.name + ' has no chores assigned right now.',
   }[filter], 'empty')]));
@@ -173,24 +179,13 @@ function render() {
     return item;
   });
   $('#history').replaceChildren(...(history.length ? history : [element('li', 'No chores completed yet.')]));
-  renderLeaderboard();
+  renderPoints();
 }
 
-function renderLeaderboard() {
-  const scores = roommateScores(board);
-  const leaders = scores.filter((score) => score.rank === 1 && score.points > 0);
-  const status = $('#leaderboard-status');
-  if (!leaders.length) {
-    status.textContent = 'Complete a chore to earn the first point.';
-  } else if (leaders.length > 1) {
-    status.textContent = leaders.length + ' roommates tied for first';
-  } else {
-    status.textContent = leaders[0].name + ' is in the lead';
-  }
-  $('#scores').replaceChildren(...scores.map((score) => {
-    const row = element('li', '', score.rank === 1 && score.points ? 'score-leader' : '');
+function renderPoints() {
+  $('#scores').replaceChildren(...roommateScores(board).map((score) => {
+    const row = element('li');
     row.append(
-      element('span', score.points ? '#' + score.rank : '–', 'score-rank'),
       element('span', score.name, 'score-name'),
       element('span', score.points + (score.points === 1 ? ' pt' : ' pts'), 'score-points'),
     );
@@ -417,6 +412,7 @@ $('#demo-button').addEventListener('click', async () => {
   }
   refreshToken += 1;
   if (!household) localStorage.removeItem(demoKey);
+  localStorage.setItem(viewKey, 'demo');
   household = null;
   filter = 'all';
   board = readDemo();
@@ -427,7 +423,7 @@ $('#demo-button').addEventListener('click', async () => {
 render();
 if (pendingInvite()) {
   openJoin();
-} else if (available && localStorage.getItem(savedId)) {
+} else if (available && localStorage.getItem(savedId) && localStorage.getItem(viewKey) !== 'demo') {
   active = true;
   openHousehold(localStorage.getItem(savedId)).catch((error) => showToast(error.message)).finally(() => { active = false; });
 }

@@ -36,12 +36,7 @@ export function roommateScores(board) {
     points.set(completion.member_id, (points.get(completion.member_id) ?? 0) + 1);
   }
   const scores = board.members.map((member) => ({ ...member, points: points.get(member.id) ?? 0 }));
-  scores.sort((a, b) => b.points - a.points);
-  let rank = 1;
-  return scores.map((score, index) => {
-    if (index > 0 && score.points < scores[index - 1].points) rank = index + 1;
-    return { ...score, rank };
-  });
+  return scores.sort((a, b) => b.points - a.points);
 }
 
 export function addDemoChore(board, fields) {
@@ -76,14 +71,14 @@ export function exampleBoard(today = dateKey()) {
     { id: 'jordan', name: 'Jordan' },
   ];
   const examples = [
-    ['Take out the trash', 'Kitchen', 'mia', 3, 0],
+    ['Take out the trash', 'Kitchen', 'mia', 3, -1],
     ['Wipe the kitchen counters', 'Kitchen', 'leah', 1, 0],
     ['Clean the bathroom', 'Bathroom', 'jordan', 7, 1],
     ['Vacuum the living room', 'Living room', 'mia', 7, 3],
     ['Pick up dish soap', 'Whole home', 'leah', 0, 4],
   ];
   return {
-    name: 'Example household', me: 'mia', members,
+    name: 'The Cozy Chaos House', me: 'mia', members,
     chores: examples.map(([title, category, assignee_id, cadence, offset], index) => ({
       id: 'example-' + index, title, category, assignee_id, cadence,
       due_on: offsetDate(today, offset), version: 0, completed_at: null,
