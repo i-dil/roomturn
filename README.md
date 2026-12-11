@@ -13,7 +13,9 @@ The example household uses browser storage. Shared households use Supabase Auth 
 
 ## Host
 
-Import the GitHub repository into Vercel and deploy using the included configuration. Any static host can also serve the `public` directory. For a local test, serve `public` over HTTP instead of opening the HTML file directly.
+GitHub Pages serves the root of the `gh-pages` branch. That branch is built from the `public` directory on `main`. After changes to `public` are committed, publish them with `git subtree split --prefix=public`, then push the resulting commit to `refs/heads/gh-pages`.
+
+Any static host can serve the `public` directory. For a local test, serve `public` over HTTP instead of opening the HTML file directly.
 
 ## Verify sharing
 
