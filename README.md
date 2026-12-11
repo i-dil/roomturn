@@ -13,7 +13,13 @@ The example household uses browser storage. Shared households use Supabase Auth 
 
 ## Host
 
-GitHub Pages serves the root of the `gh-pages` branch. That branch is built from the `public` directory on `main`. After changes to `public` are committed, publish them with `git subtree split --prefix=public`, then push the resulting commit to `refs/heads/gh-pages`.
+GitHub Pages serves the root of the `gh-pages` branch. To publish changes to `public`, commit them on `main`, then run the following from PowerShell:
+
+```powershell
+git fetch origin gh-pages
+$siteCommit = git commit-tree 'HEAD:public' -p 'origin/gh-pages' -m 'Update RoomTurn site'
+git push origin "${siteCommit}:refs/heads/gh-pages"
+```
 
 Any static host can serve the `public` directory. For a local test, serve `public` over HTTP instead of opening the HTML file directly.
 
