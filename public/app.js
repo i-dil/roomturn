@@ -4,8 +4,6 @@ const $ = (selector) => document.querySelector(selector);
 const savedId = 'roomturn.household';
 const demoKey = 'roomturn.demo.v1';
 const config = window.ROOMTURN_CONFIG;
-const url = new URL(location.href);
-const inviteCode = new URLSearchParams(url.hash.slice(1)).get('invite');
 const dialog = $('#dialog');
 const form = $('#form');
 const submit = $('#submit');
@@ -40,6 +38,10 @@ function element(tag, value, className) {
 
 function nameOf(id) {
   return board.members.find((member) => member.id === id)?.name ?? 'Roommate';
+}
+
+function pendingInvite() {
+  return new URLSearchParams(location.hash.slice(1)).get('invite');
 }
 
 function dueLabel(due, today) {
@@ -112,7 +114,8 @@ function render() {
   const due = tasks.filter((chore) => chore.due_on <= today).length;
   const who = board.members.find((member) => member.id === board.me)?.name;
   $('#board-name').textContent = household ? board.name : 'Example household · demo';
-  $('#household-button').textContent = household ? 'Invite roommates' : 'Create household';
+  const householdAction = pendingInvite() ? 'Join household' : 'Create household';
+  $('#household-button').textContent = household ? 'Invite roommates' : householdAction;
   $('#demo-button').textContent = household ? 'Try demo' : (localStorage.getItem(savedId) ? 'Back to household' : 'Reset demo');
   $('#summary').textContent = [due + ' due now', yours.length + ' assigned to ' + (household ? 'you' : who)].join(' · ');
   $('#member-count').textContent = board.members.length;
@@ -185,13 +188,12 @@ async function completeChore(chore, button) {
   try {
     let next;
     if (household) {
-      const id = household;
-      await rpc('rt_complete_chore', { p_household: id, p_chore: chore.id, p_version: chore.version, p_today: today });
-      const snapshot = await rpc('rt_board', { p_household: id });
-      const updatedChore = snapshot.chores.find((item) => item.id === chore.id);
-      if (household === id) {
+      await rpc('rt_complete_chore', { p_household: household, p_chore: chore.id, p_version: chore.version, p_today: today });
+      const snapshot = await rpc('rt_board', { p_household: household }).catch(() => null);
+      if (snapshot) {
         board = snapshot;
-        if (updatedChore?.cadence) next = snapshot.members.find((member) => member.id === updatedChore.assignee_id);
+        const updatedChore = board.chores.find((item) => item.id === chore.id);
+        if (updatedChore?.cadence) next = board.members.find((member) => member.id === updatedChore.assignee_id);
       }
     } else {
       next = completeDemoChore(board, chore, today);
@@ -248,12 +250,14 @@ function openCreate() {
   ], async (values) => {
     await ensureSession();
     const id = await rpc('rt_create', { p_household: values.household.trim(), p_name: values.name.trim() });
+    localStorage.setItem(savedId, id);
     await openHousehold(id);
     showToast('Household created. Use Invite roommates to share it.');
   });
 }
 
 function openJoin() {
+  const inviteCode = pendingInvite();
   modal('Join your household', 'Join household', [nameField()], async (values) => {
     await ensureSession();
     const id = await rpc('rt_join', { p_invite: inviteCode, p_name: values.name.trim() });
@@ -299,7 +303,7 @@ function openAdd() {
         p_household: household, p_title: fields.title, p_category: fields.category,
         p_assignee: fields.assignee_id, p_cadence: fields.cadence, p_due: fields.due_on,
       });
-      board = await rpc('rt_board', { p_household: household });
+      board = await rpc('rt_board', { p_household: household }).catch(() => board);
     } else {
       addDemoChore(board, fields);
       localStorage.setItem(demoKey, JSON.stringify(board));
@@ -342,7 +346,7 @@ $('.filters').addEventListener('click', (event) => {
 $('#add-button').addEventListener('click', openAdd);
 $('#household-button').addEventListener('click', () => {
   if (household) openInvite();
-  else if (inviteCode && new URL(location.href).hash) openJoin();
+  else if (pendingInvite()) openJoin();
   else openCreate();
 });
 $('#demo-button').addEventListener('click', async () => {
@@ -363,8 +367,7 @@ $('#demo-button').addEventListener('click', async () => {
 });
 
 render();
-if (inviteCode) {
-  $('#household-button').textContent = 'Join household';
+if (pendingInvite()) {
   openJoin();
 } else if (available && localStorage.getItem(savedId)) {
   active = true;
