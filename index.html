@@ -41,20 +41,21 @@
     <div class="workspace">
       <section aria-labelledby="chores-title">
         <div class="section-top">
-          <div><h2 id="chores-title">Chore board</h2><p id="summary"></p></div>
+          <div><h2 id="chores-title" tabindex="-1">Chore board</h2><p id="summary"></p></div>
           <button type="button" class="button dark" id="add-button">＋ Add chore</button>
         </div>
         <div class="filters" role="group" aria-label="Filter chores">
           <button type="button" data-filter="all" aria-pressed="true">All chores</button>
           <button type="button" data-filter="mine" aria-pressed="false">My turns</button>
           <button type="button" data-filter="done" aria-pressed="false">Done</button>
+          <button type="button" data-filter="roommate" aria-pressed="false" hidden></button>
         </div>
         <div class="chores" id="chores"></div>
       </section>
       <aside aria-label="Household details">
         <section class="panel" aria-labelledby="roommate-title">
           <div class="panel-top"><h2 id="roommate-title">Roommates</h2><span id="member-count" class="count"></span></div>
-          <p>Recurring chores pass around in this order.</p>
+          <p>Select a roommate to see their chores. Recurring chores pass around in this order.</p>
           <ol class="members" id="members"></ol>
         </section>
         <section class="panel activity" aria-labelledby="activity-title">

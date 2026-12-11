@@ -72,7 +72,11 @@ nav { display: flex; align-items: center; gap: 10px; }
 .panel h2 { font-size: 1.22rem; letter-spacing: -.04em; }
 .count { display: grid; place-items: center; background: #e9eedf; min-width: 28px; min-height: 28px; border-radius: 20px; font-size: .875rem; font-weight: 700; }
 .members, .activity ul { list-style: none; padding: 0; margin: 12px 0 0; }
-.members li { display: flex; align-items: center; gap: 9px; padding-block: 6px; font-size: .95rem; font-weight: 700; overflow-wrap: anywhere; }
+.members li + li { margin-top: 3px; }
+.member-button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--green); text-align: left; font-size: .95rem; font-weight: 700; }
+.member-button:hover, .member-button[aria-pressed="true"] { background: #ebeedf; border-color: #a8b89f; }
+.member-name { min-width: 0; overflow-wrap: anywhere; }
+.member-load { margin-left: auto; white-space: nowrap; color: var(--muted); font-size: .875rem; font-weight: 500; }
 .avatar { flex: 0 0 31px; width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; color: var(--green); background: #f4dfb7; font-size: .75rem; }
 .members li:nth-child(3n+2) .avatar { background: #dce9cc; }
 .members li:nth-child(3n) .avatar { background: #e8dcf3; }
