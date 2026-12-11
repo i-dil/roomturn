@@ -100,8 +100,8 @@ dialog h2 { padding-right: 24px; letter-spacing: -.04em; }
 @media (max-width: 680px) {
   .top-inner, .page { width: calc(100% - 28px); }
   .top-inner { min-height: 65px; }
-  nav { gap: 1px; }
-  .top .button { padding-inline: 8px; }
+  nav { gap: 1px; min-width: 0; }
+  .top .button { padding: 6px 7px; white-space: normal; line-height: 1.12; text-wrap: balance; }
   .brand { gap: 5px; font-size: 1.27rem; }
   .brand img { width: 30px; height: 30px; }
   .page { padding-top: 15px; }
